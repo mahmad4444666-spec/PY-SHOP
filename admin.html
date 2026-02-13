@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PyShop - Admin Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *{font-family:'Inter',sans-serif}
+    .toast{animation:slideIn .3s ease,fadeOut .3s ease 2.7s}
+    @keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+    @keyframes fadeOut{from{opacity:1}to{opacity:0}}
+    @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+    .shake{animation:shake .4s ease}
+    .login-bg{background:linear-gradient(135deg,#1e1b4b 0%,#312e81 30%,#4c1d95 60%,#581c87 100%)}
+    .glass{background:rgba(255,255,255,.08);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.12)}
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <div id="loginScreen" class="login-bg min-h-screen flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-8 w-full max-w-md">
+      <div class="text-center mb-8">
+        <div class="w-20 h-20 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+          <i class="fas fa-user-shield text-white text-3xl"></i>
+        </div>
+        <h1 class="text-3xl font-bold text-white mb-2">Admin Login</h1>
+        <p class="text-purple-200 text-sm">Enter credentials to access dashboard</p>
+      </div>
+
+      <form id="loginForm" class="space-y-5">
+        <div>
+          <label class="block text-purple-200 text-sm font-medium mb-2">Username</label>
+          <div class="relative">
+            <i class="fas fa-user absolute left-4 top-3.5 text-purple-300"></i>
+            <input id="loginUser" type="text" placeholder="Enter username" required
+              class="w-full pl-11 pr-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-400"/>
+          </div>
+        </div>
+        <div>
+          <label class="block text-purple-200 text-sm font-medium mb-2">Password</label>
+          <div class="relative">
+            <i class="fas fa-lock absolute left-4 top-3.5 text-purple-300"></i>
+            <input id="loginPass" type="password" placeholder="Enter password" required
+              class="w-full pl-11 pr-12 py-3 bg-white/10 border border-white/20 rounded-xl text-white placeholder-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-400"/>
+            <button type="button" onclick="togglePass()" class="absolute right-4 top-3.5 text-purple-300 hover:text-white">
+              <i id="eyeIcon" class="fas fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <div id="loginError" class="hidden bg-red-500/20 border border-red-400/30 text-red-200 px-4 py-3 rounded-xl text-sm text-center"></div>
+        <button type="submit"
+          class="w-full bg-gradient-to-r from-indigo-500 to-purple-600 text-white py-3 rounded-xl font-semibold hover:opacity-90 transition text-lg shadow-lg">
+          <i class="fas fa-sign-in-alt mr-2"></i>Login
+        </button>
+      </form>
+
+      <div class="mt-6 text-center">
+        <a href="index.html" class="text-purple-300 hover:text-white transition text-sm">
+          <i class="fas fa-arrow-left mr-1"></i>Back to Shop
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== DASHBOARD SCREEN ==================== -->
+  <div id="dashboardScreen" class="hidden">
+
+    <!-- NAV -->
+    <nav class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-lg sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <i class="fab fa-python text-3xl"></i>
+          <h1 class="text-2xl font-bold">PyShop Admin</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="adminName" class="hidden md:inline bg-white/15 px-3 py-1 rounded-lg text-sm">
+            <i class="fas fa-user mr-1"></i>admin
+          </span>
+          <a href="index.html" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 transition text-sm">
+            <i class="fas fa-store mr-2"></i>Shop
+          </a>
+          <button onclick="viewOrders()" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 transition text-sm">
+            <i class="fas fa-box mr-2"></i>Orders
+          </button>
+          <button onclick="resetToDefault()" class="px-4 py-2 rounded-xl bg-orange-500/80 hover:bg-orange-500 transition text-sm">
+            <i class="fas fa-rotate-left mr-2"></i>Reset
+          </button>
+          <button onclick="logout()" class="px-4 py-2 rounded-xl bg-red-500/80 hover:bg-red-500 transition text-sm">
+            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+
+      <!-- STATS -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white rounded-2xl shadow p-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-gray-500 text-sm">Products</p>
+              <p id="statProducts" class="text-2xl font-bold text-gray-800">0</p>
+            </div>
+            <div class="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center">
+              <i class="fas fa-box text-indigo-600 text-xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl shadow p-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-gray-500 text-sm">Orders</p>
+              <p id="statOrders" class="text-2xl font-bold text-gray-800">0</p>
+            </div>
+            <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+              <i class="fas fa-shopping-bag text-green-600 text-xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl shadow p-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-gray-500 text-sm">Revenue</p>
+              <p id="statRevenue" class="text-2xl font-bold text-gray-800">$0</p>
+            </div>
+            <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
+              <i class="fas fa-dollar-sign text-purple-600 text-xl"></i>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl shadow p-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-gray-500 text-sm">Total Stock</p>
+              <p id="statStock" class="text-2xl font-bold text-gray-800">0</p>
+            </div>
+            <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
+              <i class="fas fa-warehouse text-orange-600 text-xl"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LOW STOCK ALERTS -->
+      <div id="lowStockSection" class="hidden mb-8">
+        <div class="bg-red-50 border border-red-200 rounded-2xl p-5">
+          <h3 class="text-red-700 font-bold mb-3"><i class="fas fa-exclamation-triangle mr-2"></i>Low Stock Alerts</h3>
+          <div id="lowStockList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- FORM + LIST -->
+      <div class="grid lg:grid-cols-3 gap-6">
+
+        <!-- ADD/EDIT FORM -->
+        <section class="bg-white rounded-2xl shadow p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 id="formTitle" class="text-xl font-bold text-gray-800">Add Product</h2>
+            <button onclick="clearForm()" class="text-sm px-3 py-1 rounded-lg bg-gray-100 hover:bg-gray-200">Clear</button>
+          </div>
+          <form id="productForm" class="space-y-3">
+            <input type="hidden" id="pid"/>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Title</label>
+              <input id="pName" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"/>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Price ($)</label>
+                <input id="pPrice" type="number" step="0.01" min="0" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"/>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Stock</label>
+                <input id="pStock" type="number" step="1" min="0" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"/>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Image URL</label>
+              <input id="pImage" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"/>
+              <img id="pPreview" class="w-full h-40 object-cover rounded-xl border mt-2 hidden" alt="preview"/>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                <select id="pCategory" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                  <option value="electronics">Electronics</option>
+                  <option value="clothing">Clothing</option>
+                  <option value="home">Home</option>
+                  <option value="sports">Sports</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Rating (0-5)</label>
+                <input id="pRating" type="number" step="0.1" min="0" max="5" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"/>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+              <textarea id="pDesc" rows="3" required class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+            </div>
+            <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white py-2.5 rounded-xl font-semibold hover:opacity-90 transition">
+              <i class="fas fa-save mr-2"></i>Save Product
+            </button>
+          </form>
+        </section>
+
+        <!-- PRODUCT LIST -->
+        <section class="bg-white rounded-2xl shadow p-6 lg:col-span-2">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-xl font-bold text-gray-800">Manage Products</h2>
+              <p id="productsMeta" class="text-sm text-gray-500"></p>
+            </div>
+            <input id="adminSearch" placeholder="Search..." class="px-4 py-2 border rounded-xl focus:ring-2 focus:ring-indigo-500 focus:outline-none"/>
+          </div>
+          <div class="border rounded-xl overflow-hidden">
+            <div class="grid grid-cols-12 bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-600">
+              <div class="col-span-5">Product</div>
+              <div class="col-span-2">Price</div>
+              <div class="col-span-2">Stock</div>
+              <div class="col-span-3 text-right">Actions</div>
+            </div>
+            <div id="productList" class="max-h-[65vh] overflow-y-auto"></div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+      <div class="max-w-7xl mx-auto px-4 text-center text-gray-400">
+        <p>&copy; 2024 PyShop Admin Dashboard</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ORDERS MODAL -->
+  <div id="ordersModal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[80vh] overflow-hidden">
+      <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-4 flex justify-between items-center">
+        <h2 class="text-xl font-bold"><i class="fas fa-box mr-2"></i>All Orders</h2>
+        <button onclick="hideOrders()" class="hover:bg-white/20 p-2 rounded-full"><i class="fas fa-times"></i></button>
+      </div>
+      <div id="ordersList" class="p-6 overflow-y-auto max-h-96"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-[60] space-y-2"></div>
+
+  <script>
+    // ===== HARDCODED CREDENTIALS =====
+    const ADMIN_USER = "admin";
+    const ADMIN_PASS = "112233";
+
+    // ===== STORAGE KEYS (shared with user.html / index.html) =====
+    const STORAGE_PRODUCTS = "pyshop_products_v1";
+    const STORAGE_ORDERS = "pyshop_orders_v1";
+    const STORAGE_AUTH = "pyshop_admin_auth";
+
+    // ===== DEFAULT PRODUCTS =====
+    const DEFAULT_PRODUCTS = [
+      { id:1, name:"Wireless Headphones", price:79.99, category:"electronics", image:"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=300&fit=crop", rating:4.5, stock:50, description:"Premium wireless headphones with noise cancellation and 30-hour battery life." },
+      { id:2, name:"Smart Watch Pro", price:199.99, category:"electronics", image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=300&h=300&fit=crop", rating:4.8, stock:30, description:"Advanced smartwatch with health monitoring, GPS, and 7-day battery." },
+      { id:3, name:"Bluetooth Mouse", price:49.99, category:"electronics", image:"https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=300&h=300&fit=crop", rating:4.3, stock:100, description:"Smooth Bluetooth mouse with ergonomic grip and long battery." },
+      { id:4, name:"Mechanical Keyboard", price:129.99, category:"electronics", image:"https://images.unsplash.com/photo-1511467687858-23d96c32e4ae?w=300&h=300&fit=crop", rating:4.7, stock:45, description:"RGB mechanical keyboard with tactile switches and programmable keys." },
+      { id:5, name:"Cotton T-Shirt", price:24.99, category:"clothing", image:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=300&h=300&fit=crop", rating:4.2, stock:200, description:"Comfortable 100% organic cotton t-shirt." },
+      { id:6, name:"Denim Jacket", price:89.99, category:"clothing", image:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=300&h=300&fit=crop", rating:4.6, stock:60, description:"Classic denim jacket with modern fit and vintage wash." },
+      { id:7, name:"Running Shoes", price:119.99, category:"sports", image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=300&h=300&fit=crop", rating:4.9, stock:80, description:"Lightweight running shoes with responsive cushioning." },
+      { id:8, name:"Yoga Mat", price:34.99, category:"sports", image:"https://images.unsplash.com/photo-1601925260368-ae2f83cf8b7f?w=300&h=300&fit=crop", rating:4.4, stock:150, description:"Non-slip yoga mat with carrying strap." },
+      { id:9, name:"Plant Pot Set", price:29.99, category:"home", image:"https://images.unsplash.com/photo-1485955900006-10f4d324d411?w=300&h=300&fit=crop", rating:4.5, stock:90, description:"Set of 3 ceramic plant pots with drainage holes." },
+      { id:10, name:"LED Desk Lamp", price:44.99, category:"home", image:"https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=300&h=300&fit=crop", rating:4.6, stock:70, description:"Adjustable LED desk lamp with touch controls." }
+    ];
+
+    // ===== HELPERS =====
+    function readJSON(key, fallback){ try{ const r=localStorage.getItem(key); return r?JSON.parse(r):fallback; }catch{ return fallback; } }
+    function writeJSON(key, val){ localStorage.setItem(key,JSON.stringify(val)); }
+    function getProducts(){ return readJSON(STORAGE_PRODUCTS,[]); }
+    function saveProducts(p){ writeJSON(STORAGE_PRODUCTS,p); }
+    function getOrders(){ return readJSON(STORAGE_ORDERS,[]); }
+    function escapeHtml(s){ return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;"); }
+
+    function ensureSeed(){
+      const p=getProducts();
+      if(!p.length) saveProducts(DEFAULT_PRODUCTS);
+    }
+
+    // ===== AUTH =====
+    function isLoggedIn(){ return readJSON(STORAGE_AUTH,null)===true; }
+    function setLoggedIn(){ writeJSON(STORAGE_AUTH,true); }
+    function clearLogin(){ localStorage.removeItem(STORAGE_AUTH); }
+
+    function togglePass(){
+      const inp=document.getElementById("loginPass");
+      const icon=document.getElementById("eyeIcon");
+      if(inp.type==="password"){ inp.type="text"; icon.className="fas fa-eye-slash"; }
+      else{ inp.type="password"; icon.className="fas fa-eye"; }
+    }
+
+    // ===== INIT =====
+    document.addEventListener("DOMContentLoaded",()=>{
+      ensureSeed();
+
+      if(isLoggedIn()){
+        showDashboard();
+      }
+
+      // Login form
+      document.getElementById("loginForm").addEventListener("submit",(e)=>{
+        e.preventDefault();
+        const user=document.getElementById("loginUser").value.trim();
+        const pass=document.getElementById("loginPass").value;
+
+        if(user===ADMIN_USER && pass===ADMIN_PASS){
+          setLoggedIn();
+          showDashboard();
+          showToast("Welcome, Admin!","success");
+        } else {
+          const errEl=document.getElementById("loginError");
+          errEl.textContent="Invalid username or password!";
+          errEl.classList.remove("hidden");
+          document.getElementById("loginForm").classList.add("shake");
+          setTimeout(()=> document.getElementById("loginForm").classList.remove("shake"),400);
+        }
+      });
+
+      // Product form
+      document.getElementById("productForm").addEventListener("submit",(e)=>{
+        e.preventDefault();
+        saveProduct();
+      });
+
+      // Search
+      document.getElementById("adminSearch").addEventListener("input",()=> renderProducts());
+
+      // Image preview
+      document.getElementById("pImage").addEventListener("input",()=>{
+        const url=document.getElementById("pImage").value.trim();
+        const img=document.getElementById("pPreview");
+        if(!url){ img.classList.add("hidden"); img.src=""; return; }
+        img.src=url; img.classList.remove("hidden");
+      });
+
+      // Close modals on outside click
+      document.getElementById("ordersModal").addEventListener("click",function(e){
+        if(e.target===this) this.classList.add("hidden");
+      });
+    });
+
+    function showDashboard(){
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("dashboardScreen").classList.remove("hidden");
+      updateStats();
+      renderProducts();
+    }
+
+    function logout(){
+      clearLogin();
+      document.getElementById("dashboardScreen").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      document.getElementById("loginUser").value="";
+      document.getElementById("loginPass").value="";
+      document.getElementById("loginError").classList.add("hidden");
+    }
+
+    // ===== STATS =====
+    function updateStats(){
+      const products=getProducts();
+      const orders=getOrders();
+      const revenue=orders.reduce((s,o)=>s+Number(o.total||0),0);
+      const stock=products.reduce((s,p)=>s+Number(p.stock||0),0);
+
+      document.getElementById("statProducts").textContent=products.length;
+      document.getElementById("statOrders").textContent=orders.length;
+      document.getElementById("statRevenue").textContent="$"+revenue.toFixed(2);
+      document.getElementById("statStock").textContent=stock;
+
+      // Low stock
+      const low=products.filter(p=>Number(p.stock)<10);
+      const section=document.getElementById("lowStockSection");
+      if(low.length){
+        section.classList.remove("hidden");
+        document.getElementById("lowStockList").innerHTML=low.map(p=>`
+          <div class="flex items-center justify-between bg-white rounded-lg px-4 py-2">
+            <div class="flex items-center gap-3">
+              <img src="${p.image}" class="w-8 h-8 rounded object-cover"/>
+              <span class="font-medium text-gray-800">${escapeHtml(p.name)}</span>
+            </div>
+            <span class="text-red-600 font-bold">${p.stock} left</span>
+          </div>
+        `).join("");
+      } else {
+        section.classList.add("hidden");
+      }
+    }
+
+    // ===== PRODUCT LIST =====
+    function renderProducts(){
+      const q=(document.getElementById("adminSearch").value||"").toLowerCase().trim();
+      let products=getProducts();
+      if(q) products=products.filter(p=>(p.name||"").toLowerCase().includes(q));
+
+      document.getElementById("productsMeta").textContent=products.length+" product(s)";
+
+      if(!products.length){
+        document.getElementById("productList").innerHTML=`
+          <div class="text-center py-12 text-gray-400">
+            <i class="fas fa-box-open text-4xl mb-3"></i>
+            <p>No products found</p>
+          </div>`;
+        return;
+      }
+
+      document.getElementById("productList").innerHTML=products.map(p=>`
+        <div class="grid grid-cols-12 px-4 py-3 border-t items-center hover:bg-gray-50">
+          <div class="col-span-5 flex items-center gap-3">
+            <img src="${p.image}" class="w-10 h-10 rounded object-cover border"/>
+            <div>
+              <div class="font-semibold text-gray-800 text-sm">${escapeHtml(p.name)}</div>
+              <div class="text-xs text-gray-500">${p.category} &bull; ⭐ ${Number(p.rating).toFixed(1)}</div>
+            </div>
+          </div>
+          <div class="col-span-2 font-semibold text-indigo-600">$${Number(p.price).toFixed(2)}</div>
+          <div class="col-span-2 text-gray-700">${Number(p.stock)}</div>
+          <div class="col-span-3 text-right space-x-1">
+            <button onclick="editProduct(${p.id})" class="px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-sm">
+              <i class="fas fa-pen mr-1"></i>Edit
+            </button>
+            <button onclick="deleteProduct(${p.id})" class="px-3 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-sm">
+              <i class="fas fa-trash mr-1"></i>Delete
+            </button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // ===== FORM =====
+    function clearForm(){
+      document.getElementById("formTitle").textContent="Add Product";
+      document.getElementById("pid").value="";
+      document.getElementById("pName").value="";
+      document.getElementById("pPrice").value="";
+      document.getElementById("pStock").value="";
+      document.getElementById("pImage").value="";
+      document.getElementById("pCategory").value="electronics";
+      document.getElementById("pRating").value="";
+      document.getElementById("pDesc").value="";
+      document.getElementById("pPreview").classList.add("hidden");
+      document.getElementById("pPreview").src="";
+    }
+
+    function editProduct(id){
+      const products=getProducts();
+      const p=products.find(x=>x.id===id);
+      if(!p) return;
+
+      document.getElementById("formTitle").textContent="Edit Product";
+      document.getElementById("pid").value=p.id;
+      document.getElementById("pName").value=p.name;
+      document.getElementById("pPrice").value=p.price;
+      document.getElementById("pStock").value=p.stock;
+      document.getElementById("pImage").value=p.image;
+      document.getElementById("pCategory").value=p.category;
+      document.getElementById("pRating").value=p.rating;
+      document.getElementById("pDesc").value=p.description;
+
+      const img=document.getElementById("pPreview");
+      img.src=p.image; img.classList.remove("hidden");
+      window.scrollTo({top:0,behavior:"smooth"});
+    }
+
+    function saveProduct(){
+      const idRaw=document.getElementById("pid").value;
+      const payload={
+        name:document.getElementById("pName").value.trim(),
+        price:Number(document.getElementById("pPrice").value),
+        stock:Number(document.getElementById("pStock").value),
+        image:document.getElementById("pImage").value.trim(),
+        category:document.getElementById("pCategory").value,
+        rating:Number(document.getElementById("pRating").value),
+        description:document.getElementById("pDesc").value.trim()
+      };
+
+      if(!payload.name||!payload.image||!payload.description) return showToast("Fill all fields","error");
+      if(payload.price<0||payload.stock<0||payload.rating<0||payload.rating>5) return showToast("Invalid values","error");
+
+      const products=getProducts();
+
+      if(idRaw){
+        const id=Number(idRaw);
+        const p=products.find(x=>x.id===id);
+        if(!p) return showToast("Product not found","error");
+        Object.assign(p,payload);
+        saveProducts(products);
+        showToast("Product updated!","success");
+      } else {
+        const nextId=products.reduce((m,p)=>Math.max(m,p.id),0)+1;
+        products.unshift({id:nextId,...payload});
+        saveProducts(products);
+        showToast("Product added!","success");
+      }
+
+      clearForm();
+      renderProducts();
+      updateStats();
+    }
+
+    function deleteProduct(id){
+      if(!confirm("Delete this product?")) return;
+      let products=getProducts().filter(p=>p.id!==id);
+      saveProducts(products);
+      renderProducts();
+      updateStats();
+      showToast("Product deleted","info");
+    }
+
+    function resetToDefault(){
+      if(!confirm("Reset all products to default? This will remove any custom products.")) return;
+      saveProducts(DEFAULT_PRODUCTS);
+      clearForm();
+      renderProducts();
+      updateStats();
+      showToast("Products reset to default","success");
+    }
+
+    // ===== ORDERS =====
+    function viewOrders(){
+      const orders=getOrders();
+      const list=document.getElementById("ordersList");
+
+      if(!orders.length){
+        list.innerHTML=`
+          <div class="text-center py-12 text-gray-400">
+            <i class="fas fa-box-open text-5xl mb-3"></i>
+            <p class="text-lg">No orders yet</p>
+          </div>`;
+      } else {
+        list.innerHTML=orders.map(o=>`
+          <div class="border rounded-xl p-4 mb-4">
+            <div class="flex justify-between items-center mb-3">
+              <span class="font-semibold text-gray-800">Order #${o.id}</span>
+              <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm">${o.status||"Processing"}</span>
+            </div>
+            <div class="text-sm text-gray-600 mb-2">
+              <i class="fas fa-user mr-1"></i>${escapeHtml(o.customer?.name||"N/A")} &bull;
+              <i class="fas fa-envelope mr-1 ml-2"></i>${escapeHtml(o.customer?.email||"N/A")}
+            </div>
+            <div class="space-y-2">
+              ${(o.items||[]).map(it=>`
+                <div class="flex items-center space-x-3">
+                  <img src="${it.image}" class="w-10 h-10 rounded object-cover"/>
+                  <span class="flex-1 text-sm">${escapeHtml(it.name)} x ${it.quantity}</span>
+                  <span class="font-semibold text-sm">$${(Number(it.price)*Number(it.quantity)).toFixed(2)}</span>
+                </div>
+              `).join("")}
+            </div>
+            <div class="border-t mt-3 pt-3 flex justify-between">
+              <span class="text-gray-500 text-sm">${new Date(o.date).toLocaleString()}</span>
+              <span class="font-bold text-indigo-600">Total: $${Number(o.total).toFixed(2)}</span>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("ordersModal").classList.remove("hidden");
+    }
+
+    function hideOrders(){
+      document.getElementById("ordersModal").classList.add("hidden");
+    }
+
+    // ===== TOAST =====
+    function showToast(message,type){
+      type=type||"info";
+      const container=document.getElementById("toastContainer");
+      const colors={success:"bg-green-500",error:"bg-red-500",info:"bg-blue-500"};
+      const icons={success:"fa-check-circle",error:"fa-exclamation-circle",info:"fa-info-circle"};
+      const toast=document.createElement("div");
+      toast.className="toast "+(colors[type]||colors.info)+" text-white px-5 py-3 rounded-lg shadow-lg flex items-center space-x-2";
+      toast.innerHTML='<i class="fas '+(icons[type]||icons.info)+'"></i><span>'+escapeHtml(message)+"</span>";
+      container.appendChild(toast);
+      setTimeout(()=>toast.remove(),3000);
+    }
+  </script>
+</body>
+</html>
